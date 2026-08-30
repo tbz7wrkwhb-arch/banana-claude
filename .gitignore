@@ -30,3 +30,6 @@ Thumbs.db
 # Firebase
 firebase-debug.log
 cover-options/
+
+# Generated renders
+projects/bar-hutch-renders/renders/
