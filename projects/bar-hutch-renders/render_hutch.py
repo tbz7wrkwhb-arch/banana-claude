@@ -31,7 +31,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-DEFAULT_MODEL = "gemini-2.5-flash-image"
+DEFAULT_MODEL = "gemini-3.1-flash-image-preview"
 DEFAULT_RESOLUTION = "2K"  # Must be uppercase -- lowercase values are silently rejected by the API
 OUTPUT_DIR = Path(__file__).parent / "renders"
 API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
@@ -62,10 +62,17 @@ STRUCTURE = (
     "resting on ledger cleats fixed to the side panels and center divider, "
     "bridging OVER the fridge cavity without touching the fridge itself -- a "
     "thin clearance gap is visible between the countertop underside and the "
-    "fridge top. Above the countertop, a slimmer upper cabinet section, 44 "
-    "inches tall and only 12 inches deep, is set back 10 inches from the "
-    "base's front face, creating a stepped silhouette; it has open shelving "
-    "and glass-and-cane-mesh cabinet doors for glassware display."
+    "fridge top. The upper hutch section STANDS DIRECTLY ON the countertop, "
+    "like a traditional one-piece china hutch: its two full-height walnut "
+    "side panels and solid walnut back panel run unbroken from the "
+    "countertop surface up to the top, so base and upper read as a single "
+    "connected tower and walnut, not wall, is visible behind every shelf. "
+    "The upper is 44 inches tall (taller than the base), the same 46-inch "
+    "width, and only 12 inches deep, set back 10 inches from the base's "
+    "front face, creating a stepped silhouette with a usable ledge of "
+    "countertop in front. Its lowest bay is an open serving niche sitting "
+    "on the countertop; above that are open shelves and "
+    "glass-and-cane-mesh cabinet doors for glassware display."
 )
 
 PRESTIGE_ANCHOR = "an Architectural Digest interior feature photograph"
@@ -98,8 +105,11 @@ PROMPTS = {
     "detail": (
         f"An extreme close-up macro photograph of a walnut countertop's "
         f"front-left corner where it overhangs a built-in stainless beverage "
-        f"fridge. The 1.5-inch-thick walnut countertop rests on a brushed "
-        f"brass-capped ledger cleat fixed to the cabinet's side panel; a "
+        f"fridge. The 1.5-inch-thick walnut countertop rests on a slim "
+        f"horizontal walnut ledger cleat with a brushed brass cap, screwed to "
+        f"the inner face of the cabinet's walnut side panel. The cleat and all "
+        f"brass belong to the cabinet; the fridge door is plain stainless "
+        f"steel, separated from the side panel by a narrow shadow gap. A "
         f"thin, deliberate clearance gap is visible between the underside of "
         f"the countertop and the top edge of the stainless-and-glass fridge "
         f"door below it, MUST clearly show the countertop is NOT resting on "
@@ -113,7 +123,7 @@ PROMPTS = {
 
 
 def generate_image(prompt, model, resolution, api_key):
-    url = f"{API_BASE}/{model}:generateContent?key={api_key}"
+    url = f"{API_BASE}/{model}:generateContent"
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
@@ -130,7 +140,8 @@ def generate_image(prompt, model, resolution, api_key):
     result = None
     for attempt in range(max_retries):
         req = urllib.request.Request(
-            url, data=data, headers={"Content-Type": "application/json"}, method="POST"
+            url, data=data, method="POST",
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
         )
         try:
             with urllib.request.urlopen(req, timeout=120) as resp:
@@ -212,7 +223,9 @@ def main():
             print(f"  FAILED: {e}", file=sys.stderr)
             continue
 
-        filename = f"bar_hutch_{view}_{timestamp}.png"
+        # Newer models return JPEG, older ones PNG
+        ext = "jpg" if image_bytes.startswith(b"\xff\xd8") else "png"
+        filename = f"bar_hutch_{view}_{timestamp}.{ext}"
         output_path = (output_dir / filename).resolve()
         with open(output_path, "wb") as f:
             f.write(image_bytes)

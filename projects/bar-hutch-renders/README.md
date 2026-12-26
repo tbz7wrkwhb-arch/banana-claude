@@ -28,7 +28,7 @@ Generates three renders into `./renders/`:
 ```shell
 python3 render_hutch.py --views front,situ        # subset of views
 python3 render_hutch.py --resolution 4K            # 1K, 2K (default), 4K
-python3 render_hutch.py --model gemini-3.1-flash-image-preview  # Nano Banana 2
+python3 render_hutch.py --model gemini-2.5-flash-image  # older model, about 1K output only
 python3 render_hutch.py --output-dir /path/to/dir
 ```
 
